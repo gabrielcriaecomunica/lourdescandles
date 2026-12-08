@@ -1136,7 +1136,6 @@
           <img src="logo.png" alt="Lourdes Candles" class="brand-logo" />
         </button>
         <nav class="header-nav" aria-label="Navegação principal">
-          <button type="button" class="nav-desktop-only" data-nav-category="Velas">Velas</button>
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="100 g">100 g</button>
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="150 g">150 g</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
@@ -1157,8 +1156,7 @@
 
             <div class="catalog-controls">
               <div class="size-switcher" role="tablist" aria-label="Filtrar coleção">
-                <button type="button" class="filter-btn" data-vela-filter="Todas" role="tab" aria-selected="true">Velas</button>
-                <button type="button" class="filter-btn" data-vela-filter="100 g" role="tab" aria-selected="false">100 g</button>
+                <button type="button" class="filter-btn" data-vela-filter="100 g" role="tab" aria-selected="true">100 g</button>
                 <button type="button" class="filter-btn" data-vela-filter="150 g" role="tab" aria-selected="false">150 g</button>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
@@ -2002,7 +2000,7 @@
     const waFloat = document.getElementById("wa-float");
 
     let categoriaAtiva = "Velas";
-    let filtroTamanhoVela = "Todas";
+    let filtroTamanhoVela = "100 g";
     let listaVisivelAtual = [];
     let indicePainelAtual = 0;
     let emTransicao = false;
@@ -2202,7 +2200,7 @@
       revelarConteudoAbertura();
 
       categoriaAtiva = categoria;
-      filtroTamanhoVela = "Todas";
+      filtroTamanhoVela = "100 g";
       window.scrollTo({ top: 0, behavior: "auto" });
 
       catalogHead.classList.remove("is-visible");
