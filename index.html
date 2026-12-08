@@ -1432,15 +1432,22 @@
     }
 
     function fbm(x, y) {
-      let val = 0;
-      let amp = 0.65;
-      let freq = 1;
-      for (let i = 0; i < 3; i++) {
-        val += amp * valueNoise2D(x * freq, y * freq);
-        freq *= 2.05;
-        amp *= 0.48;
-      }
-      return val;
+      return 0.66 * valueNoise2D(x, y) + 0.34 * valueNoise2D(x * 2.07, y * 2.07);
+    }
+
+    // Buffer offscreen de fumaça volumétrica por ruído procedural (sem linhas nem círculos)
+    const SMOKE_W = 120;
+    const SMOKE_H = 190;
+    const smokeCanvas = document.createElement("canvas");
+    smokeCanvas.width = SMOKE_W;
+    smokeCanvas.height = SMOKE_H;
+    const smokeCtx = smokeCanvas.getContext("2d");
+    const smokeImageData = smokeCtx.createImageData(SMOKE_W, SMOKE_H);
+    const smokeData = smokeImageData.data;
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
     }
 
     const cenaChama = {
@@ -1571,50 +1578,67 @@
         ctx.fill();
       }
 
-      // 3. Fios de fumaça translúcidos com ruído 2D procedural
-      const smokeRiseStart = prefersReducedMotion ? 0 : clamp01((tSec - 1.1) / 1.4);
+      // 3. Fumaça volumétrica translúcida gerada com ruído procedural (domain-warped ridged FBM)
+      const smokeRiseStart = prefersReducedMotion ? 0 : clamp01((tSec - 1.0) / 1.5);
       if (!prefersReducedMotion && smokeRiseStart > 0.01) {
         const smokeAlphaBase = smokeRiseStart * (1 - exitFactor * 0.92);
-        const riseExtra = exitFactor * 140;
-        const tipY = fy - 42 * Math.max(0.25, flameScale) - riseExtra;
-        const maxH = Math.max(120, tipY - 8);
-        const strands = 5;
+        const riseExtra = exitFactor * 120;
+        const tipY = fy - 38 * Math.max(0.25, flameScale) - riseExtra;
+        const drawH = Math.max(180, Math.min(h * 0.62, tipY + 18));
+        const drawW = Math.min(w * 0.92, 420);
 
-        ctx.save();
-        for (let s = 0; s < strands; s++) {
-          const seedOffset = s * 17.31;
-          const baseSpread = (s - (strands - 1) / 2) * 3.2;
-          const speed = 0.34 + s * 0.05;
-          const driftTime = tSec * speed + exitFactor * 1.4;
+        smokeData.fill(0);
+        const driftBase = tSec * 0.56 + exitFactor * 1.45;
+        const halfW = SMOKE_W * 0.5;
 
-          const grad = ctx.createLinearGradient(fx, tipY, fx, tipY - maxH);
-          grad.addColorStop(0, "rgba(238, 232, 221, 0)");
-          grad.addColorStop(0.16, `rgba(238, 232, 221, ${(0.12 * smokeAlphaBase).toFixed(4)})`);
-          grad.addColorStop(0.58, `rgba(232, 226, 214, ${(0.065 * smokeAlphaBase).toFixed(4)})`);
-          grad.addColorStop(1, "rgba(232, 226, 214, 0)");
+        for (let y = 0; y < SMOKE_H; y++) {
+          const p = 1 - y / (SMOKE_H - 1);
+          const vEnv = smoothstep(0.01, 0.14, p) * Math.pow(1 - p, 1.35);
+          if (vEnv < 0.004) continue;
 
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.05 + (s % 2) * 0.45;
-          ctx.lineCap = "round";
-          ctx.beginPath();
+          const centerDrift = fbm(2.3 + p * 1.35, p * 2.15 - tSec * 0.36) * (3.5 + p * 20);
+          const breezeShift = cenaChama.breezeX * (4 + 28 * p * p);
+          const cx = halfW + centerDrift + breezeShift;
+          const sigma = 2.8 + p * 16.5;
 
-          const steps = 38;
-          for (let i = 0; i <= steps; i++) {
-            const p = i / steps;
-            const py = tipY - p * maxH;
-            const n1 = fbm(seedOffset + p * 2.4, p * 3.1 - driftTime);
-            const n2 = fbm(seedOffset + 41.7 + p * 1.3, p * 1.9 - driftTime * 0.72);
-            const curl = n1 * (10 + p * 54) + n2 * (4 + p * 20);
-            const breeze = cenaChama.breezeX * (18 + 75 * p * p);
-            const px = fx + baseSpread * (1 + p * 1.4) + curl + breeze;
-            if (i === 0) {
-              ctx.moveTo(px, py);
-            } else {
-              ctx.lineTo(px, py);
+          const xMin = Math.max(1, Math.floor(cx - sigma * 2.8));
+          const xMax = Math.min(SMOKE_W - 2, Math.ceil(cx + sigma * 2.8));
+          const ny = p * 3.5 - driftBase;
+          const rowIdx = y * SMOKE_W;
+
+          const rCol = (244 - p * 10) | 0;
+          const gCol = (228 + p * 1) | 0;
+          const bCol = (204 + p * 14) | 0;
+
+          for (let x = xMin; x <= xMax; x++) {
+            const dx = (x - cx) / sigma;
+            const gauss = Math.exp(-dx * dx * 1.3);
+            const edgeX = Math.min(1, x / 9, (SMOKE_W - 1 - x) / 9);
+            const nx = (x - halfW) * 0.048;
+
+            const w1 = fbm(nx + 7.3, ny * 0.85);
+            const w2 = fbm(nx * 1.15 - 3.1, ny * 0.95 + 11.4);
+            const r1 = 1 - Math.abs(fbm(nx * 1.85 + w1 * 1.15, ny * 1.35 + w2 * 0.65));
+            const r2 = 1 - Math.abs(fbm(nx * 2.7 - w2 * 0.9 + 19.2, ny * 1.65 - tSec * 0.18));
+            const filament = Math.pow(Math.max(0, r1), 2.2) * 0.66 + Math.pow(Math.max(0, r2), 2.7) * 0.42;
+
+            const density = gauss * (0.2 + 0.8 * filament) * vEnv * edgeX;
+            const alpha = Math.min(255, (density * 112 * smokeAlphaBase) | 0);
+            if (alpha > 1) {
+              const idx4 = (rowIdx + x) << 2;
+              smokeData[idx4] = rCol;
+              smokeData[idx4 + 1] = gCol;
+              smokeData[idx4 + 2] = bCol;
+              smokeData[idx4 + 3] = alpha;
             }
           }
-          ctx.stroke();
         }
+
+        smokeCtx.putImageData(smokeImageData, 0, 0);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(smokeCanvas, fx - drawW * 0.5, tipY - drawH, drawW, drawH);
         ctx.restore();
       }
 
