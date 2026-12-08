@@ -2270,9 +2270,9 @@
 
       const tamanhoTexto = opcao.tamanho || "";
       const mensagem = categoriaAtiva === "Velas" && tamanhoTexto
-        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na vela ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
+        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
         : categoriaAtiva === "Velas"
-          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na vela ${item.nome}. Pode me passar mais informações?`
+          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome}. Pode me passar mais informações?`
           : tamanhoTexto
             ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse no Home Spray ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
             : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse no Home Spray ${item.nome}. Pode me passar mais informações?`;
