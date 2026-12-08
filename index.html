@@ -216,7 +216,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(3.25rem, 8vh, 5.25rem);
+      gap: clamp(2.5rem, 6vh, 4.25rem);
     }
 
     .intro-phrase {
@@ -273,10 +273,10 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: clamp(1.4rem, 3vw, 2.25rem);
+      padding: clamp(1.05rem, 2.5vw, 1.9rem);
       border: 1px solid rgba(246, 244, 239, 0.22);
       background: linear-gradient(160deg, rgba(246, 244, 239, 0.04), rgba(246, 244, 239, 0.01));
-      min-height: clamp(114px, 17vh, 178px);
+      min-height: clamp(92px, 14vh, 152px);
       overflow: hidden;
       transition: transform 0.55s var(--ease-editorial), border-color 0.55s ease, box-shadow 0.55s ease, opacity 0.65s var(--ease-fluid);
     }
@@ -1001,7 +1001,13 @@
     @media (min-width: 640px) {
       .intro-choices {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.5rem;
+        gap: 1.35rem;
+      }
+
+      .size-portal-wide {
+        grid-column: 1 / -1;
+        min-height: clamp(86px, 12vh, 118px);
+        padding: clamp(1.1rem, 2vw, 1.45rem) clamp(1.4rem, 3vw, 2.25rem);
       }
 
       .header-nav .nav-desktop-only {
@@ -1056,16 +1062,25 @@
       </h1>
 
       <div class="intro-choices" id="intro-choices" role="group" aria-label="Escolha uma coleção">
-        <button type="button" class="size-portal" data-choose-category="Velas">
-          <span class="size-portal-label">Velas</span>
+        <button type="button" class="size-portal" data-choose-category="100 g">
+          <span class="size-portal-label">100 g</span>
           <div class="size-portal-meta">
             <span>14 aromas</span>
             <span>·</span>
-            <span>100 g e 150 g</span>
+            <span>R$ 44,90</span>
           </div>
         </button>
 
-        <button type="button" class="size-portal" data-choose-category="Home Spray">
+        <button type="button" class="size-portal" data-choose-category="150 g">
+          <span class="size-portal-label">150 g</span>
+          <div class="size-portal-meta">
+            <span>13 aromas</span>
+            <span>·</span>
+            <span>R$ 69,90</span>
+          </div>
+        </button>
+
+        <button type="button" class="size-portal size-portal-wide" data-choose-category="Home Spray">
           <span class="size-portal-label">Home Spray</span>
           <div class="size-portal-meta">
             <span>7 aromas</span>
@@ -1091,7 +1106,8 @@
           <img src="logo.png" alt="Lourdes Candles" class="brand-logo" />
         </button>
         <nav class="header-nav" aria-label="Navegação principal">
-          <button type="button" class="nav-desktop-only" data-nav-category="Velas">Velas</button>
+          <button type="button" class="nav-desktop-only" data-nav-category="100 g">100 g</button>
+          <button type="button" class="nav-desktop-only" data-nav-category="150 g">150 g</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
           <button type="button" id="nav-home-btn">Início</button>
           <a href="#contato">Contato</a>
@@ -1105,12 +1121,14 @@
           <div class="catalog-head reveal" id="catalog-head">
             <div class="catalog-head-top">
               <span class="eyebrow">Seleção de aromas</span>
-              <h2 class="catalog-title" id="catalog-title">Velas</h2>
+              <h2 class="catalog-title" id="catalog-title">Velas 100 g</h2>
             </div>
 
             <div class="catalog-controls">
               <div class="size-switcher" role="tablist" aria-label="Trocar categoria do catálogo">
-                <button type="button" class="filter-btn" data-category-tab="Velas" role="tab" aria-selected="false">Velas</button>
+                <button type="button" class="filter-btn" data-category-tab="100 g" role="tab" aria-selected="false">100 g</button>
+                <span class="size-divider" aria-hidden="true">|</span>
+                <button type="button" class="filter-btn" data-category-tab="150 g" role="tab" aria-selected="false">150 g</button>
                 <span class="size-divider" aria-hidden="true">|</span>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
@@ -1952,13 +1970,28 @@
     const catalogHead = document.getElementById("catalog-head");
     const waFloat = document.getElementById("wa-float");
 
-    let categoriaAtiva = "Velas";
+    let categoriaAtiva = "100 g";
     let listaVisivelAtual = [];
     let indicePainelAtual = 0;
     let emTransicao = false;
 
     function obterListaPorCategoria(categoria) {
-      return categoria === "Home Spray" ? HOME_SPRAYS : VELAS;
+      if (categoria === "Home Spray") {
+        return HOME_SPRAYS;
+      }
+      const tamanhoAlvo = categoria === "150 g" ? "150 g" : "100 g";
+      return VELAS
+        .map((vela) => {
+          const opcao = (vela.opcoes || []).find((op) => op.tamanho === tamanhoAlvo);
+          if (!opcao) return null;
+          return {
+            nome: vela.nome,
+            tamanho: opcao.tamanho,
+            descricao: vela.descricao,
+            opcoes: [opcao]
+          };
+        })
+        .filter(Boolean);
     }
 
     function atualizarControlesCategoria() {
@@ -1972,7 +2005,9 @@
         btn.classList.toggle("is-active", btn.getAttribute("data-nav-category") === categoriaAtiva);
       });
 
-      catalogTitle.textContent = categoriaAtiva;
+      catalogTitle.textContent = categoriaAtiva === "Home Spray"
+        ? "Home Spray"
+        : `Velas ${categoriaAtiva}`;
     }
 
     function criarLinhaAroma(item, idxNaLista) {
@@ -2247,9 +2282,10 @@
       opcaoAtivaNoPainel = Math.max(0, Math.min(idxOpcao, opcoes.length - 1));
       const opcao = opcoes[opcaoAtivaNoPainel];
 
+      const labelCategoria = categoriaAtiva === "Home Spray" ? "Home Spray" : "Velas";
       drawerMeta.textContent = opcao.tamanho
-        ? `${categoriaAtiva} / ${opcao.tamanho}`
-        : categoriaAtiva;
+        ? `${labelCategoria} / ${opcao.tamanho}`
+        : labelCategoria;
 
       drawerImg.src = opcao.foto && opcao.foto.trim() !== ""
         ? opcao.foto.trim()
@@ -2269,9 +2305,10 @@
       }
 
       const tamanhoTexto = opcao.tamanho || "";
-      const mensagem = categoriaAtiva === "Velas" && tamanhoTexto
+      const isVela = categoriaAtiva !== "Home Spray";
+      const mensagem = isVela && tamanhoTexto
         ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
-        : categoriaAtiva === "Velas"
+        : isVela
           ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome}. Pode me passar mais informações?`
           : tamanhoTexto
             ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse no Home Spray ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
