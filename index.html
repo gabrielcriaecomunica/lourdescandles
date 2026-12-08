@@ -168,25 +168,23 @@
     }
 
     .intro-logo {
-      height: clamp(24px, 3.8vw, 34px);
+      height: clamp(78px, 12vh, 116px);
       width: auto;
       object-fit: contain;
-      filter: brightness(0) invert(0.95) sepia(0.06);
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 1.1s var(--ease-editorial), transform 1.1s var(--ease-editorial);
     }
 
     .intro-logo.is-shown {
-      opacity: 0.94;
+      opacity: 0.96;
       transform: translateY(0);
     }
 
     .intro-skip {
       position: absolute;
       right: 0;
-      top: 50%;
-      transform: translateY(-50%);
+      top: 0;
       font-size: 0.625rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -213,12 +211,12 @@
       z-index: 2;
       width: 100%;
       max-width: 780px;
-      margin: clamp(2.5rem, 6vh, 4.5rem) auto 0;
+      margin: clamp(1.35rem, 3.8vh, 2.5rem) auto 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(1.85rem, 4.5vh, 2.85rem);
+      gap: clamp(1.5rem, 3.8vh, 2.4rem);
     }
 
     .intro-phrase {
@@ -1095,7 +1093,7 @@
     <div class="intro-ambient-veil" aria-hidden="true"></div>
 
     <div class="intro-top">
-      <img src="logo.png" alt="Lourdes Candles" class="intro-logo" id="intro-logo" />
+      <img src="logo-home-branco.png" alt="Lourdes Candles" class="intro-logo" id="intro-logo" />
       <button type="button" class="intro-skip" id="intro-skip">Pular abertura</button>
     </div>
 
@@ -1605,14 +1603,16 @@
       const topEl = document.querySelector(".intro-top");
       if (phraseEl && !introScreen.classList.contains("is-hidden")) {
         const pRect = phraseEl.getBoundingClientRect();
-        const tRect = topEl ? topEl.getBoundingClientRect() : { bottom: 60 };
+        const tRect = topEl ? topEl.getBoundingClientRect() : { bottom: 110 };
+        cenaChama.smokeCeilingY = tRect.bottom + 6;
         if (pRect.height > 0) {
-          const ideal = pRect.top - 22;
-          cenaChama.flameY = Math.max(tRect.bottom + 56, ideal);
+          const ideal = pRect.top - 18;
+          cenaChama.flameY = Math.max(tRect.bottom + 48, ideal);
           return;
         }
       }
-      cenaChama.flameY = (cenaChama.height || window.innerHeight) * 0.25;
+      cenaChama.smokeCeilingY = 120;
+      cenaChama.flameY = (cenaChama.height || window.innerHeight) * 0.30;
     }
 
     function redimensionarCanvas() {
@@ -1715,8 +1715,9 @@
         const smokeAlphaBase = smokeRiseStart * (1 - exitFactor * 0.92);
         const riseExtra = exitFactor * 95;
         const tipY = fy - 28 * Math.max(0.25, flameScale) - riseExtra;
-        const drawH = Math.max(96, Math.min(h * 0.36, tipY - 6));
-        const drawW = Math.min(w * 0.82, 320);
+        const ceiling = cenaChama.smokeCeilingY || 120;
+        const drawH = Math.max(64, Math.min(h * 0.28, tipY - ceiling));
+        const drawW = Math.min(w * 0.78, 280);
 
         smokeData.fill(0);
         const driftBase = tSec * 0.56 + exitFactor * 1.45;
