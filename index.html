@@ -1123,6 +1123,8 @@
         </button>
         <nav class="header-nav" aria-label="Navegação principal">
           <button type="button" class="nav-desktop-only" data-nav-category="Velas">Velas</button>
+          <button type="button" class="nav-desktop-only" data-nav-vela-filter="100 g">100 g</button>
+          <button type="button" class="nav-desktop-only" data-nav-vela-filter="150 g">150 g</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
           <button type="button" id="nav-home-btn">Início</button>
           <a href="#contato">Contato</a>
@@ -1140,9 +1142,10 @@
             </div>
 
             <div class="catalog-controls">
-              <div class="size-switcher" role="tablist" aria-label="Trocar categoria do catálogo">
-                <button type="button" class="filter-btn" data-category-tab="Velas" role="tab" aria-selected="false">Velas</button>
-                <span class="size-divider" aria-hidden="true">|</span>
+              <div class="size-switcher" role="tablist" aria-label="Filtrar coleção">
+                <button type="button" class="filter-btn" data-vela-filter="Todas" role="tab" aria-selected="true">Velas</button>
+                <button type="button" class="filter-btn" data-vela-filter="100 g" role="tab" aria-selected="false">100 g</button>
+                <button type="button" class="filter-btn" data-vela-filter="150 g" role="tab" aria-selected="false">150 g</button>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
               <button type="button" class="back-intro-btn" id="back-to-intro-btn">Voltar ao início</button>
@@ -1981,6 +1984,7 @@
     const waFloat = document.getElementById("wa-float");
 
     let categoriaAtiva = "Velas";
+    let filtroTamanhoVela = "Todas";
     let listaVisivelAtual = [];
     let indicePainelAtual = 0;
     let emTransicao = false;
@@ -2001,6 +2005,16 @@
     }
 
     function atualizarControlesCategoria() {
+      const emVelas = categoriaAtiva === "Velas";
+
+      document.querySelectorAll("[data-vela-filter]").forEach((btn) => {
+        const val = btn.getAttribute("data-vela-filter");
+        const ativo = emVelas && val === filtroTamanhoVela;
+        btn.style.display = emVelas ? "inline-flex" : "none";
+        btn.classList.toggle("is-active", ativo);
+        btn.setAttribute("aria-selected", ativo ? "true" : "false");
+      });
+
       document.querySelectorAll("[data-category-tab]").forEach((btn) => {
         const ativo = btn.getAttribute("data-category-tab") === categoriaAtiva;
         btn.classList.toggle("is-active", ativo);
@@ -2009,12 +2023,23 @@
       });
 
       document.querySelectorAll("[data-nav-category]").forEach((btn) => {
-        const ativo = btn.getAttribute("data-nav-category") === categoriaAtiva;
+        const cat = btn.getAttribute("data-nav-category");
+        const visivel = cat === categoriaAtiva;
+        const ativo = visivel && (!emVelas || filtroTamanhoVela === "Todas");
         btn.classList.toggle("is-active", ativo);
-        btn.style.display = ativo ? "" : "none";
+        btn.style.display = visivel ? "" : "none";
       });
 
-      catalogTitle.textContent = categoriaAtiva;
+      document.querySelectorAll("[data-nav-vela-filter]").forEach((btn) => {
+        const val = btn.getAttribute("data-nav-vela-filter");
+        const ativo = emVelas && val === filtroTamanhoVela;
+        btn.classList.toggle("is-active", ativo);
+        btn.style.display = emVelas ? "" : "none";
+      });
+
+      catalogTitle.textContent = emVelas && filtroTamanhoVela !== "Todas"
+        ? `Velas ${filtroTamanhoVela}`
+        : categoriaAtiva;
     }
 
     function criarLinhaAroma(item, idxNaLista) {
@@ -2081,8 +2106,8 @@
         return;
       }
 
-      const velas100 = obterVelasPorTamanho("100 g");
-      const velas150 = obterVelasPorTamanho("150 g");
+      const velas100 = filtroTamanhoVela === "150 g" ? [] : obterVelasPorTamanho("100 g");
+      const velas150 = filtroTamanhoVela === "100 g" ? [] : obterVelasPorTamanho("150 g");
       listaVisivelAtual = [...velas100, ...velas150];
 
       const grupos = [
@@ -2134,6 +2159,24 @@
       }, duracao);
     }
 
+    function trocarFiltroVela(novoFiltro) {
+      if (categoriaAtiva !== "Velas" || novoFiltro === filtroTamanhoVela || emTransicao) return;
+      emTransicao = true;
+      filtroTamanhoVela = novoFiltro;
+      atualizarControlesCategoria();
+
+      catalogContainer.classList.add("is-switching");
+      const duracao = prefersReducedMotion ? 220 : 380;
+
+      window.setTimeout(() => {
+        renderizarCatalogo(true);
+        catalogContainer.classList.remove("is-switching");
+        window.setTimeout(() => {
+          emTransicao = false;
+        }, 380);
+      }, duracao);
+    }
+
     function entrarNoCatalogo(categoria, portalEl) {
       if (emTransicao) return;
       emTransicao = true;
@@ -2141,6 +2184,7 @@
       revelarConteudoAbertura();
 
       categoriaAtiva = categoria;
+      filtroTamanhoVela = "Todas";
       window.scrollTo({ top: 0, behavior: "auto" });
 
       catalogHead.classList.remove("is-visible");
@@ -2289,10 +2333,27 @@
       });
     });
 
+    document.querySelectorAll("[data-vela-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        trocarFiltroVela(btn.getAttribute("data-vela-filter"));
+      });
+    });
+
+    document.querySelectorAll("[data-nav-vela-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+        trocarFiltroVela(btn.getAttribute("data-nav-vela-filter"));
+      });
+    });
+
     document.querySelectorAll("[data-nav-category]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-        trocarCategoriaNoCatalogo(btn.getAttribute("data-nav-category"));
+        if (categoriaAtiva === "Velas" && filtroTamanhoVela !== "Todas") {
+          trocarFiltroVela("Todas");
+        } else {
+          trocarCategoriaNoCatalogo(btn.getAttribute("data-nav-category"));
+        }
       });
     });
 
