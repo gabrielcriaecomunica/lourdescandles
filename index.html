@@ -1098,9 +1098,7 @@
       </div>
     </div>
 
-    <div class="intro-footer-note" id="intro-footer-note">
-      <span>Acender é sentir.</span>
-    </div>
+    <div aria-hidden="true"></div>
   </section>
 
   <!-- ======================================================================
@@ -1889,7 +1887,6 @@
     const word2 = document.getElementById("word-2");
     const word3 = document.getElementById("word-3");
     const introChoices = document.getElementById("intro-choices");
-    const introFooterNote = document.getElementById("intro-footer-note");
     const introSkipBtn = document.getElementById("intro-skip");
 
     let sequenceTimers = [];
@@ -1906,7 +1903,6 @@
       word2.classList.add("is-shown");
       word3.classList.add("is-shown");
       introChoices.classList.add("is-shown");
-      introFooterNote.classList.add("is-shown");
       introSkipBtn.classList.add("is-done");
       cenaChama.sequenceCompleted = true;
       atualizarPosicaoChama();
@@ -1926,7 +1922,6 @@
       word2.classList.remove("is-shown");
       word3.classList.remove("is-shown");
       introChoices.classList.remove("is-shown");
-      introFooterNote.classList.remove("is-shown");
       introSkipBtn.classList.remove("is-done");
       document.querySelectorAll(".size-portal").forEach((b) => b.classList.remove("is-fading-out"));
 
@@ -1952,7 +1947,6 @@
 
       sequenceTimers.push(window.setTimeout(() => {
         introChoices.classList.add("is-shown");
-        introFooterNote.classList.add("is-shown");
       }, 2850));
 
       sequenceTimers.push(window.setTimeout(() => {
