@@ -213,12 +213,12 @@
       z-index: 2;
       width: 100%;
       max-width: 780px;
-      margin: 0 auto;
+      margin: clamp(2.5rem, 6vh, 4.5rem) auto 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(2.5rem, 6vh, 4.25rem);
+      gap: clamp(1.85rem, 4.5vh, 2.85rem);
     }
 
     .intro-phrase {
@@ -1583,19 +1583,20 @@
       sequenceCompleted: false
     };
 
-    // Posiciona a velinha acesa mais abaixo, entre a frase em itálico e os blocos
+    // Posiciona a velinha acesa delicadamente acima da frase em itálico
     function atualizarPosicaoChama() {
       const phraseEl = document.querySelector(".intro-phrase");
-      const choicesEl = document.getElementById("intro-choices");
-      if (phraseEl && choicesEl && !introScreen.classList.contains("is-hidden")) {
+      const topEl = document.querySelector(".intro-top");
+      if (phraseEl && !introScreen.classList.contains("is-hidden")) {
         const pRect = phraseEl.getBoundingClientRect();
-        const cRect = choicesEl.getBoundingClientRect();
-        if (pRect.height > 0 && cRect.top > pRect.bottom) {
-          cenaChama.flameY = pRect.bottom + (cRect.top - pRect.bottom) * 0.72;
+        const tRect = topEl ? topEl.getBoundingClientRect() : { bottom: 60 };
+        if (pRect.height > 0) {
+          const ideal = pRect.top - 22;
+          cenaChama.flameY = Math.max(tRect.bottom + 56, ideal);
           return;
         }
       }
-      cenaChama.flameY = (cenaChama.height || window.innerHeight) * 0.46;
+      cenaChama.flameY = (cenaChama.height || window.innerHeight) * 0.25;
     }
 
     function redimensionarCanvas() {
@@ -1656,7 +1657,7 @@
       cenaChama.breezeY += (cenaChama.pointerY - cenaChama.breezeY) * 0.055;
 
       const fx = w * 0.5;
-      const fy = cenaChama.flameY || h * 0.46;
+      const fy = cenaChama.flameY || h * 0.25;
 
       const sparkAlpha = tSec < 0.25 ? 0 : (tSec < 0.7 ? Math.sin(((tSec - 0.25) / 0.45) * Math.PI) : 0);
       const flameAppear = prefersReducedMotion ? 1 : easeOutCubic(clamp01((tSec - 0.38) / 1.1));
@@ -1696,10 +1697,10 @@
       const smokeRiseStart = prefersReducedMotion ? 0 : clamp01((tSec - 1.0) / 1.5);
       if (!prefersReducedMotion && smokeRiseStart > 0.01) {
         const smokeAlphaBase = smokeRiseStart * (1 - exitFactor * 0.92);
-        const riseExtra = exitFactor * 120;
-        const tipY = fy - 38 * Math.max(0.25, flameScale) - riseExtra;
-        const drawH = Math.max(180, Math.min(h * 0.62, tipY + 18));
-        const drawW = Math.min(w * 0.92, 420);
+        const riseExtra = exitFactor * 95;
+        const tipY = fy - 28 * Math.max(0.25, flameScale) - riseExtra;
+        const drawH = Math.max(96, Math.min(h * 0.36, tipY - 6));
+        const drawW = Math.min(w * 0.82, 320);
 
         smokeData.fill(0);
         const driftBase = tSec * 0.56 + exitFactor * 1.45;
@@ -1765,9 +1766,9 @@
           ? 1
           : 1 + 0.055 * Math.sin(tSec * 4.3) + 0.028 * Math.cos(tSec * 9.7);
 
-        const fH = 50 * flameScale * heightPulse;
-        const fW = 13.5 * flameScale * (1 - 0.02 * Math.sin(tSec * 5.2));
-        const tipLean = (flicker * 4.0 + cenaChama.breezeX * 13) * flameScale;
+        const fH = 36 * flameScale * heightPulse;
+        const fW = 9.8 * flameScale * (1 - 0.02 * Math.sin(tSec * 5.2));
+        const tipLean = (flicker * 3.0 + cenaChama.breezeX * 10) * flameScale;
         const midLean = tipLean * 0.38;
 
         ctx.save();
@@ -1784,10 +1785,10 @@
 
         ctx.globalCompositeOperation = "source-over";
         ctx.strokeStyle = `rgba(38, 34, 30, ${(0.85 * flameAlpha).toFixed(3)})`;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(fx, fy + 8 * flameScale);
-        ctx.quadraticCurveTo(fx + midLean * 0.15, fy + 2 * flameScale, fx + midLean * 0.22, fy - 3 * flameScale);
+        ctx.moveTo(fx, fy + 6 * flameScale);
+        ctx.quadraticCurveTo(fx + midLean * 0.15, fy + 1.5 * flameScale, fx + midLean * 0.22, fy - 2 * flameScale);
         ctx.stroke();
 
         ctx.globalCompositeOperation = "lighter";
