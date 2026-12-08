@@ -319,7 +319,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 240px;
+      max-width: 290px;
       margin-top: 0.9rem;
       padding-top: 0.75rem;
       border-top: 1px solid rgba(246, 244, 239, 0.14);
@@ -887,8 +887,12 @@
 
     .drawer-actions {
       margin-top: auto;
-      padding-top: 1.25rem;
+      padding-top: 1.05rem;
+      padding-bottom: 0.25rem;
       border-top: 1px solid var(--line);
+      position: sticky;
+      bottom: 0;
+      background-color: var(--bg);
     }
 
     .btn-interest {
@@ -1064,7 +1068,9 @@
         <button type="button" class="size-portal" data-choose-category="Home Spray">
           <span class="size-portal-label">Home Spray</span>
           <div class="size-portal-meta">
-            <span>Em breve</span>
+            <span>7 aromas</span>
+            <span>·</span>
+            <span>60 / 250 / 500 ml</span>
           </div>
         </button>
       </div>
@@ -1317,8 +1323,78 @@
       }
     ];
 
-    // Cole aqui os itens de Home Spray quando forem adicionados:
-    const HOME_SPRAYS = [];
+    const HOME_SPRAYS = [
+      {
+        nome: "Âmbar",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Aconchego e sofisticação em uma fragrância quente e envolvente. O âmbar traz à composição uma personalidade marcante, com sua característica quente, envolvente e elegante. Um aroma que permanece no ambiente e cria uma sensação imediata de conforto, profundidade e requinte.\n\nUma fragrância para quem gosta de ambientes acolhedores, sofisticados e com uma presença que não passa despercebida.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/ambar-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/ambar-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/ambar-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Bergamota e Patchouli",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Frescor e intensidade em uma fragrância cheia de personalidade. A bergamota, cítrica e luminosa, encontra a profundidade terrosa do patchouli em uma combinação elegante e envolvente. O resultado é um aroma equilibrado, sofisticado e marcante na medida certa, perfeito para criar uma atmosfera acolhedora e cheia de presença.\n\nUma fragrância para quem busca leveza sem abrir mão de personalidade e sofisticação.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/bergamota-patchouli-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/bergamota-patchouli-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/bergamota-patchouli-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Casa de Vó",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Aconchego e memória em uma fragrância que abraça. O aroma adocicado da baunilha, com aquele toque que lembra bolo recém-saído do forno, desperta lembranças de tardes tranquilas, casa cheia e momentos vividos ao lado de quem amamos. Uma fragrância afetiva, acolhedora e delicada, criada para transformar qualquer ambiente em um lugar que parece familiar.\n\nUma fragrância para quem acredita que alguns aromas têm o poder de voltar no tempo e transformar a casa em memória.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/casa-de-vo-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/casa-de-vo-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/casa-de-vo-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Flor de Maracujá",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Delicadeza e tranquilidade em uma fragrância floral que envolve os sentidos. A flor de maracujá revela um aroma suave e elegante, trazendo uma sensação de frescor e serenidade aos ambientes. Uma composição delicada, perfeita para criar aquela atmosfera gostosa de casa limpa, tranquila e acolhedora.\n\nUma fragrância para quem valoriza a leveza, o conforto e os pequenos momentos de pausa dentro de casa.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/flor-de-maracuja-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/flor-de-maracuja-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/flor-de-maracuja-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Jardim das Orquídeas",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Elegância e delicadeza em uma fragrância floral sofisticada. Inspirada na beleza das orquídeas, essa composição traz um aroma envolvente e refinado, capaz de transformar os ambientes com sua presença delicada. Floral na medida certa, cria uma atmosfera tranquila, elegante e acolhedora, sem perder sua personalidade.\n\nUma fragrância para quem acredita que a casa também pode expressar estilo, cuidado e sofisticação.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/jardim-das-orquideas-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/jardim-das-orquideas-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/jardim-das-orquideas-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Manga Rosa",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Doçura tropical e frescor em uma fragrância vibrante e envolvente. A manga traz sua característica frutada e suculenta, enquanto a delicadeza das notas florais acrescenta equilíbrio e sofisticação à composição. O resultado é um aroma alegre, luminoso e cheio de personalidade, perfeito para deixar os ambientes mais leves e convidativos.\n\nUma fragrância para quem gosta de trazer um toque tropical e acolhedor para dentro de casa.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/manga-rosa-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/manga-rosa-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/manga-rosa-500ml.jpg" }
+        ]
+      },
+      {
+        nome: "Pitanga e Pitaia",
+        tamanho: "60 ml / 250 ml / 500 ml",
+        descricao: "Frescor tropical e delicadeza em uma fragrância vibrante e sofisticada. A pitanga, frutada e levemente refrescante, encontra a suavidade exótica da pitaia, criando uma combinação envolvente e cheia de vida. O resultado é um aroma alegre, delicado e contemporâneo, perfeito para perfumar os ambientes e trazer uma sensação de frescor e bem-estar.\n\nUma fragrância para quem deseja uma casa perfumada, leve e cheia de personalidade.",
+        opcoes: [
+          { tamanho: "60 ml", preco: "Sob consulta", foto: "assets/home-spray/pitanga-pitaia-60ml.jpg" },
+          { tamanho: "250 ml", preco: "Sob consulta", foto: "assets/home-spray/pitanga-pitaia-250ml.jpg" },
+          { tamanho: "500 ml", preco: "Sob consulta", foto: "assets/home-spray/pitanga-pitaia-500ml.jpg" }
+        ]
+      }
+    ];
 
     /* ==========================================================================
        UTILITÁRIOS
