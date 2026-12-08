@@ -640,16 +640,18 @@
     .vela-row-body {
       flex: 1;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.5rem;
       min-width: 0;
     }
 
     .vela-row-main {
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.35rem;
+      width: 100%;
       min-width: 0;
     }
 
@@ -662,11 +664,37 @@
     }
 
     .vela-price {
-      font-size: clamp(0.82rem, 1.6vw, 0.92rem);
+      font-size: clamp(0.84rem, 1.6vw, 0.92rem);
       font-weight: 400;
-      line-height: 1.45;
+      line-height: 1.4;
       color: var(--ink-muted);
       letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vela-price-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.14rem;
+    }
+
+    .vela-price-item {
+      display: grid;
+      grid-template-columns: 3.3rem auto;
+      align-items: baseline;
+      column-gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .vela-price-size {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    .vela-price-val {
+      color: var(--ink);
     }
 
     .vela-cta-cue {
@@ -1081,6 +1109,36 @@
 
       .header-nav .nav-desktop-only {
         display: inline-block;
+      }
+
+      .vela-row-body {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .vela-row-main {
+        width: auto;
+      }
+
+      .vela-price-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 0.95rem;
+      }
+
+      .vela-price-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.35rem;
+      }
+
+      .vela-price-item + .vela-price-item::before {
+        content: "·";
+        color: var(--ink-muted);
+        margin-right: 0.6rem;
       }
     }
 
@@ -2084,17 +2142,29 @@
         : categoriaAtiva;
     }
 
-    function obterResumoPreco(item) {
+    function criarResumoPrecoHtml(item) {
       const opcoes = (item.opcoes || []).filter((op) => op && op.preco && String(op.preco).trim());
       if (opcoes.length > 0) {
         const unicos = [...new Set(opcoes.map((op) => String(op.preco).trim()))];
-        if (unicos.length === 1) return unicos[0];
-        return opcoes
-          .map((op) => (op.tamanho ? `${op.tamanho}: ${String(op.preco).trim()}` : String(op.preco).trim()))
-          .join(" · ");
+        if (unicos.length === 1) {
+          return `<p class="vela-price"><span class="vela-price-val">${escapeHtml(unicos[0])}</span></p>`;
+        }
+
+        const itensHtml = opcoes
+          .map((op) => {
+            const tam = op.tamanho ? `<span class="vela-price-size">${escapeHtml(op.tamanho)}</span>` : "";
+            const val = `<span class="vela-price-val">${escapeHtml(String(op.preco).trim())}</span>`;
+            return `<span class="vela-price-item">${tam}${val}</span>`;
+          })
+          .join("");
+
+        return `<div class="vela-price vela-price-list">${itensHtml}</div>`;
       }
 
-      return item.preco ? String(item.preco).trim() : "";
+      const fallback = item.preco ? String(item.preco).trim() : "";
+      return fallback
+        ? `<p class="vela-price"><span class="vela-price-val">${escapeHtml(fallback)}</span></p>`
+        : "";
     }
 
     function criarLinhaAroma(item, idxNaLista) {
@@ -2106,10 +2176,7 @@
 
       const imgSrc = obterFotoPrincipal(item);
       const nomeSeguro = escapeHtml(item.nome);
-      const precoResumo = obterResumoPreco(item);
-      const precoHtml = precoResumo
-        ? `<p class="vela-price">${escapeHtml(precoResumo)}</p>`
-        : "";
+      const precoHtml = criarResumoPrecoHtml(item);
 
       article.innerHTML = `
         <button type="button" class="vela-trigger" aria-label="Ver detalhes de ${nomeSeguro}">
