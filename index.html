@@ -808,8 +808,8 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      width: min(calc(100% - 1.5rem), 520px);
-      max-height: min(90dvh, 840px);
+      width: min(calc(100% - 1.5rem), 470px);
+      max-height: min(92dvh, 880px);
       background-color: var(--bg);
       border: 1px solid var(--line);
       border-radius: 22px;
@@ -873,10 +873,10 @@
     }
 
     .drawer-content {
-      padding: clamp(1.1rem, 3vw, 2rem);
+      padding: clamp(1rem, 2.6vw, 1.5rem);
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
+      gap: 1.05rem;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -886,8 +886,8 @@
     .drawer-media {
       width: 100%;
       max-width: 100%;
-      aspect-ratio: auto;
-      height: clamp(250px, 36dvh, 380px);
+      aspect-ratio: 9 / 10;
+      height: auto;
       margin: 0 auto;
       border-radius: 14px;
       flex-shrink: 0;
@@ -895,7 +895,7 @@
 
     .drawer-media img {
       object-fit: cover;
-      object-position: center 48%;
+      object-position: center 54%;
     }
 
     .drawer-info {
