@@ -568,6 +568,28 @@
       margin: 0 auto;
     }
 
+    .group-block + .group-block {
+      margin-top: clamp(3rem, 6vw, 4.5rem);
+    }
+
+    .group-heading {
+      max-width: 820px;
+      margin: 0 auto;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .group-heading-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      color: var(--ink);
+    }
+
     .vela-item {
       width: 100%;
     }
@@ -1069,25 +1091,14 @@
       </h1>
 
       <div class="intro-choices" id="intro-choices" role="group" aria-label="Escolha uma coleção">
-        <button type="button" class="size-portal" data-choose-category="100 g">
-          <span class="size-portal-label">100 g</span>
+        <button type="button" class="size-portal" data-choose-category="Velas">
+          <span class="size-portal-label">Velas</span>
           <div class="size-portal-meta">
-            <span>14 aromas</span>
-            <span>·</span>
-            <span>R$ 44,90</span>
+            <span>100 g e 150 g</span>
           </div>
         </button>
 
-        <button type="button" class="size-portal" data-choose-category="150 g">
-          <span class="size-portal-label">150 g</span>
-          <div class="size-portal-meta">
-            <span>13 aromas</span>
-            <span>·</span>
-            <span>R$ 69,90</span>
-          </div>
-        </button>
-
-        <button type="button" class="size-portal size-portal-wide" data-choose-category="Home Spray">
+        <button type="button" class="size-portal" data-choose-category="Home Spray">
           <span class="size-portal-label">Home Spray</span>
           <div class="size-portal-meta">
             <span>7 aromas</span>
@@ -1111,8 +1122,7 @@
           <img src="logo.png" alt="Lourdes Candles" class="brand-logo" />
         </button>
         <nav class="header-nav" aria-label="Navegação principal">
-          <button type="button" class="nav-desktop-only" data-nav-category="100 g">100 g</button>
-          <button type="button" class="nav-desktop-only" data-nav-category="150 g">150 g</button>
+          <button type="button" class="nav-desktop-only" data-nav-category="Velas">Velas</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
           <button type="button" id="nav-home-btn">Início</button>
           <a href="#contato">Contato</a>
@@ -1126,14 +1136,12 @@
           <div class="catalog-head reveal" id="catalog-head">
             <div class="catalog-head-top">
               <span class="eyebrow">Seleção de aromas</span>
-              <h2 class="catalog-title" id="catalog-title">Velas 100 g</h2>
+              <h2 class="catalog-title" id="catalog-title">Velas</h2>
             </div>
 
             <div class="catalog-controls">
               <div class="size-switcher" role="tablist" aria-label="Trocar categoria do catálogo">
-                <button type="button" class="filter-btn" data-category-tab="100 g" role="tab" aria-selected="false">100 g</button>
-                <span class="size-divider" aria-hidden="true">|</span>
-                <button type="button" class="filter-btn" data-category-tab="150 g" role="tab" aria-selected="false">150 g</button>
+                <button type="button" class="filter-btn" data-category-tab="Velas" role="tab" aria-selected="false">Velas</button>
                 <span class="size-divider" aria-hidden="true">|</span>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
@@ -1971,16 +1979,12 @@
     const catalogHead = document.getElementById("catalog-head");
     const waFloat = document.getElementById("wa-float");
 
-    let categoriaAtiva = "100 g";
+    let categoriaAtiva = "Velas";
     let listaVisivelAtual = [];
     let indicePainelAtual = 0;
     let emTransicao = false;
 
-    function obterListaPorCategoria(categoria) {
-      if (categoria === "Home Spray") {
-        return HOME_SPRAYS;
-      }
-      const tamanhoAlvo = categoria === "150 g" ? "150 g" : "100 g";
+    function obterVelasPorTamanho(tamanhoAlvo) {
       return VELAS
         .map((vela) => {
           const opcao = (vela.opcoes || []).find((op) => op.tamanho === tamanhoAlvo);
@@ -2006,9 +2010,7 @@
         btn.classList.toggle("is-active", btn.getAttribute("data-nav-category") === categoriaAtiva);
       });
 
-      catalogTitle.textContent = categoriaAtiva === "Home Spray"
-        ? "Home Spray"
-        : `Velas ${categoriaAtiva}`;
+      catalogTitle.textContent = categoriaAtiva;
     }
 
     function criarLinhaAroma(item, idxNaLista) {
@@ -2046,29 +2048,66 @@
       catalogContainer.innerHTML = "";
       atualizarControlesCategoria();
 
-      const itens = obterListaPorCategoria(categoriaAtiva);
-      listaVisivelAtual = itens;
+      if (categoriaAtiva === "Home Spray") {
+        const itens = HOME_SPRAYS;
+        listaVisivelAtual = itens;
 
-      if (itens.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-collection reveal";
-        const msgHomeSpray = "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre o Home Spray.";
-        empty.innerHTML = `
-          <h3 class="empty-collection-title">Em breve.</h3>
-          <p class="empty-collection-text">Os aromas da linha ${escapeHtml(categoriaAtiva)} estão sendo preparados para o catálogo.</p>
-          <a href="${escapeHtml(criarLinkWhatsApp(msgHomeSpray))}" target="_blank" rel="noopener noreferrer" class="empty-collection-link">Consultar pelo WhatsApp</a>
-        `;
-        catalogContainer.appendChild(empty);
+        if (itens.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-collection reveal";
+          const msgHomeSpray = "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre o Home Spray.";
+          empty.innerHTML = `
+            <h3 class="empty-collection-title">Em breve.</h3>
+            <p class="empty-collection-text">Os aromas da linha Home Spray estão sendo preparados para o catálogo.</p>
+            <a href="${escapeHtml(criarLinkWhatsApp(msgHomeSpray))}" target="_blank" rel="noopener noreferrer" class="empty-collection-link">Consultar pelo WhatsApp</a>
+          `;
+          catalogContainer.appendChild(empty);
+          observarElementosReveal(animarSequencia);
+          return;
+        }
+
+        const listEl = document.createElement("div");
+        listEl.className = "aromas-list";
+        itens.forEach((item, idx) => {
+          listEl.appendChild(criarLinhaAroma(item, idx));
+        });
+        catalogContainer.appendChild(listEl);
+
         observarElementosReveal(animarSequencia);
         return;
       }
 
-      const listEl = document.createElement("div");
-      listEl.className = "aromas-list";
-      itens.forEach((item, idx) => {
-        listEl.appendChild(criarLinhaAroma(item, idx));
+      const velas100 = obterVelasPorTamanho("100 g");
+      const velas150 = obterVelasPorTamanho("150 g");
+      listaVisivelAtual = [...velas100, ...velas150];
+
+      const grupos = [
+        { titulo: "Velas 100 g", itens: velas100 },
+        { titulo: "Velas 150 g", itens: velas150 }
+      ];
+
+      let offsetIdx = 0;
+      grupos.forEach((grupo) => {
+        if (grupo.itens.length === 0) return;
+
+        const block = document.createElement("div");
+        block.className = "group-block";
+
+        const head = document.createElement("div");
+        head.className = "group-heading reveal";
+        head.innerHTML = `<h3 class="group-heading-title">${escapeHtml(grupo.titulo)}</h3>`;
+        block.appendChild(head);
+
+        const listEl = document.createElement("div");
+        listEl.className = "aromas-list";
+        grupo.itens.forEach((item, idx) => {
+          listEl.appendChild(criarLinhaAroma(item, offsetIdx + idx));
+        });
+        offsetIdx += grupo.itens.length;
+
+        block.appendChild(listEl);
+        catalogContainer.appendChild(block);
       });
-      catalogContainer.appendChild(listEl);
 
       observarElementosReveal(animarSequencia);
     }
@@ -2354,7 +2393,9 @@
 
     function abrirPainelPorItem(item) {
       ultimoElementoFocado = document.activeElement;
-      const idxEncontrado = listaVisivelAtual.findIndex((el) => el.nome === item.nome);
+      const idxEncontrado = listaVisivelAtual.findIndex(
+        (el) => el.nome === item.nome && el.tamanho === item.tamanho
+      );
       indicePainelAtual = idxEncontrado >= 0 ? idxEncontrado : 0;
 
       preencherPainel(item);
