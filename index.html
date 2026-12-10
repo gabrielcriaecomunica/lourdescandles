@@ -1018,11 +1018,28 @@
       margin: 0 auto;
       border-radius: 14px;
       flex-shrink: 0;
+      user-select: none;
+    }
+
+    .drawer-media.is-swipeable {
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .drawer-media.is-swipeable.is-dragging {
+      cursor: grabbing;
     }
 
     .drawer-media img {
       object-fit: cover;
       object-position: center 54%;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.28s var(--ease-editorial), opacity 0.24s ease;
+    }
+
+    .drawer-media.is-dragging img {
+      transition: none;
     }
 
     .drawer-info {
@@ -1413,8 +1430,8 @@
     </div>
 
     <div class="drawer-content">
-      <div class="media-frame drawer-media">
-        <img id="drawer-img" src="" alt="" width="800" height="1000" loading="lazy" />
+      <div class="media-frame drawer-media" id="drawer-media">
+        <img id="drawer-img" src="" alt="" width="800" height="1000" loading="lazy" draggable="false" />
         <button type="button" class="gallery-arrow gallery-arrow-lg gallery-arrow-prev" id="drawer-img-prev" aria-label="Foto anterior" hidden>&#8249;</button>
         <button type="button" class="gallery-arrow gallery-arrow-lg gallery-arrow-next" id="drawer-img-next" aria-label="Próxima foto" hidden>&#8250;</button>
         <span class="gallery-badge gallery-badge-lg" id="drawer-img-indicator" aria-live="polite" hidden></span>
@@ -2830,6 +2847,7 @@
     const nextBtn = document.getElementById("drawer-next");
     const drawerMeta = document.getElementById("drawer-meta");
     const drawerContent = panel.querySelector(".drawer-content");
+    const drawerMedia = document.getElementById("drawer-media");
     const drawerImg = document.getElementById("drawer-img");
     const drawerImgPrev = document.getElementById("drawer-img-prev");
     const drawerImgNext = document.getElementById("drawer-img-next");
@@ -2845,7 +2863,13 @@
     let opcaoAtivaNoPainel = 0;
     let fotoAtivaNoPainel = 0;
 
+    function obterOpcoesItem(item) {
+      if (item && item.opcoes && item.opcoes.length > 0) return item.opcoes;
+      return [{ tamanho: (item && item.tamanho) || "", preco: (item && item.preco) || "", foto: (item && item.foto) || "" }];
+    }
+
     function atualizarFotoNoPainel(item, opcao, idxFoto) {
+      const opcoes = obterOpcoesItem(item);
       const galeria = obterGaleriaOpcao(opcao, item.nome);
       fotoAtivaNoPainel = ((idxFoto % galeria.length) + galeria.length) % galeria.length;
       const atual = galeria[fotoAtivaNoPainel];
@@ -2853,14 +2877,23 @@
       drawerImg.src = atual.src;
       drawerImg.alt = atual.rotulo ? `${item.nome} - ${atual.rotulo}` : item.nome;
 
-      const temMultiplas = galeria.length > 1;
-      drawerImgPrev.hidden = !temMultiplas;
-      drawerImgNext.hidden = !temMultiplas;
-      drawerImgIndicator.hidden = !temMultiplas;
-      if (temMultiplas) {
+      const temGaleriaNaOpcao = galeria.length > 1;
+      const temMultiplasOpcoes = opcoes.length > 1;
+      const temCarrossel = temGaleriaNaOpcao || temMultiplasOpcoes;
+
+      drawerImgPrev.hidden = !temCarrossel;
+      drawerImgNext.hidden = !temCarrossel;
+      drawerImgIndicator.hidden = !temCarrossel;
+      if (drawerMedia) drawerMedia.classList.toggle("is-swipeable", temCarrossel);
+
+      if (temGaleriaNaOpcao) {
         drawerImgIndicator.textContent = atual.rotulo
           ? `${atual.rotulo} · ${fotoAtivaNoPainel + 1}/${galeria.length}`
           : `${fotoAtivaNoPainel + 1}/${galeria.length}`;
+      } else if (temMultiplasOpcoes) {
+        drawerImgIndicator.textContent = opcao.tamanho
+          ? `${opcao.tamanho} · ${opcaoAtivaNoPainel + 1}/${opcoes.length}`
+          : `${opcaoAtivaNoPainel + 1}/${opcoes.length}`;
       }
 
       const tamanhoTexto = opcao.tamanho || "";
@@ -2881,11 +2914,9 @@
 
     function aplicarOpcaoNoPainel(item, idxOpcao, idxFotoInicial) {
       itemPainelAtual = item;
-      const opcoes = item.opcoes && item.opcoes.length > 0
-        ? item.opcoes
-        : [{ tamanho: item.tamanho || "", preco: item.preco || "", foto: item.foto || "" }];
+      const opcoes = obterOpcoesItem(item);
 
-      opcaoAtivaNoPainel = Math.max(0, Math.min(idxOpcao, opcoes.length - 1));
+      opcaoAtivaNoPainel = ((idxOpcao % opcoes.length) + opcoes.length) % opcoes.length;
       const opcao = opcoes[opcaoAtivaNoPainel];
 
       const subsecaoVelaPainel = categoriaAtiva === "Velas" ? SUBSECOES_VELAS[filtroTamanhoVela] : null;
@@ -2909,6 +2940,106 @@
       atualizarFotoNoPainel(item, opcao, idxFotoInicial || 0);
     }
 
+    function animarTrocaSlidePainel(delta) {
+      if (prefersReducedMotion) return;
+      drawerImg.style.transition = "none";
+      drawerImg.style.transform = `translateX(${delta > 0 ? 28 : -28}px)`;
+      drawerImg.style.opacity = "0.45";
+      void drawerImg.offsetWidth;
+      drawerImg.style.transition = "";
+      drawerImg.style.transform = "";
+      drawerImg.style.opacity = "";
+    }
+
+    function navegarSlidePainel(delta, animar) {
+      if (!itemPainelAtual) return;
+      const opcoes = obterOpcoesItem(itemPainelAtual);
+      const opcaoAtual = opcoes[opcaoAtivaNoPainel] || opcoes[0];
+      const galeria = obterGaleriaOpcao(opcaoAtual, itemPainelAtual.nome);
+
+      if (galeria.length > 1) {
+        atualizarFotoNoPainel(itemPainelAtual, opcaoAtual, fotoAtivaNoPainel + delta);
+        if (animar) animarTrocaSlidePainel(delta);
+        return;
+      }
+
+      if (opcoes.length > 1) {
+        aplicarOpcaoNoPainel(itemPainelAtual, opcaoAtivaNoPainel + delta, 0);
+        if (animar) animarTrocaSlidePainel(delta);
+      }
+    }
+
+    drawerImgPrev.addEventListener("click", () => navegarSlidePainel(-1, true));
+    drawerImgNext.addEventListener("click", () => navegarSlidePainel(1, true));
+
+    (function inicializarSwipePainel() {
+      if (!drawerMedia) return;
+      let pointerAtivo = null;
+      let startX = 0;
+      let startY = 0;
+      let lastDx = 0;
+      let arrastoHorizontal = false;
+
+      const limparArrasto = () => {
+        pointerAtivo = null;
+        lastDx = 0;
+        arrastoHorizontal = false;
+        drawerMedia.classList.remove("is-dragging");
+        drawerImg.style.transform = "";
+        drawerImg.style.opacity = "";
+      };
+
+      drawerMedia.addEventListener("pointerdown", (e) => {
+        if (!drawerMedia.classList.contains("is-swipeable")) return;
+        if (e.button && e.button !== 0) return;
+        if (e.target.closest(".gallery-arrow")) return;
+
+        pointerAtivo = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastDx = 0;
+        arrastoHorizontal = false;
+      });
+
+      drawerMedia.addEventListener("pointermove", (e) => {
+        if (pointerAtivo !== e.pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!arrastoHorizontal) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+            arrastoHorizontal = true;
+            drawerMedia.classList.add("is-dragging");
+            if (drawerMedia.setPointerCapture) {
+              try { drawerMedia.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+          } else if (Math.abs(dy) > 12) {
+            pointerAtivo = null;
+            return;
+          } else {
+            return;
+          }
+        }
+
+        lastDx = dx;
+        drawerImg.style.transform = `translateX(${dx * 0.45}px)`;
+        drawerImg.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 280));
+      });
+
+      const finalizarArrasto = (e) => {
+        if (pointerAtivo !== e.pointerId) return;
+        const dxFinal = arrastoHorizontal ? lastDx : 0;
+        limparArrasto();
+
+        if (Math.abs(dxFinal) >= 38) {
+          navegarSlidePainel(dxFinal < 0 ? 1 : -1, true);
+        }
+      };
+
+      drawerMedia.addEventListener("pointerup", finalizarArrasto);
+      drawerMedia.addEventListener("pointercancel", finalizarArrasto);
+    })();
+
     function preencherPainel(item, idxFotoInicial) {
       drawerTitle.textContent = item.nome;
 
@@ -2919,11 +3050,8 @@
         drawerDesc.style.display = "none";
       }
 
-      const opcoes = item.opcoes && item.opcoes.length > 0
-        ? item.opcoes
-        : (item.tamanho ? [{ tamanho: item.tamanho, preco: item.preco || "", foto: item.foto || "" }] : []);
-
-      if (opcoes.length > 0) {
+      const opcoes = obterOpcoesItem(item);
+      if (opcoes.length > 0 && opcoes[0].tamanho) {
         drawerSizes.innerHTML = opcoes
           .map((op, i) => `<button type="button" class="drawer-size-btn" data-option-idx="${i}" aria-pressed="${i === 0}">${escapeHtml(op.tamanho)}</button>`)
           .join("");
@@ -2958,18 +3086,6 @@
       panel.setAttribute("aria-hidden", "false");
       closeBtn.focus();
     }
-
-    function navegarFotoPainel(delta) {
-      if (!itemPainelAtual) return;
-      const opcoes = itemPainelAtual.opcoes && itemPainelAtual.opcoes.length > 0
-        ? itemPainelAtual.opcoes
-        : [{ tamanho: itemPainelAtual.tamanho || "", preco: itemPainelAtual.preco || "", foto: itemPainelAtual.foto || "" }];
-      const opcao = opcoes[opcaoAtivaNoPainel] || opcoes[0];
-      atualizarFotoNoPainel(itemPainelAtual, opcao, fotoAtivaNoPainel + delta);
-    }
-
-    drawerImgPrev.addEventListener("click", () => navegarFotoPainel(-1));
-    drawerImgNext.addEventListener("click", () => navegarFotoPainel(1));
 
     function navegarPainel(direcao) {
       if (!listaVisivelAtual.length) return;
