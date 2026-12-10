@@ -1459,7 +1459,16 @@
       }
     ];
 
-    const VELAS_ESPECIAIS = [];
+    const VELAS_ESPECIAIS = [
+      {
+        nome: "Vela Personalizada",
+        tamanho: "280 g",
+        descricao: "Uma vela feita para alguém especial, do jeitinho que você imaginou. Personalize para presentear, celebrar uma data ou marcar um momento que merece ser lembrado. Os aromas são escolhidos com você.\n\nAromas a consultar. Fale com a gente pelo WhatsApp.",
+        opcoes: [
+          { tamanho: "280 g", preco: "Sob consulta", foto: "assets/velas/especial-280g-personalizada.jpg" }
+        ]
+      }
+    ];
 
     const HOME_SPRAYS = [
       {
@@ -2583,10 +2592,11 @@
 
       const tamanhoTexto = opcao.tamanho || "";
       const isVela = categoriaAtiva !== "Home Spray";
+      const nomeVelaMsg = item.nome.replace(/^vela\s+/i, "");
       const mensagem = isVela && tamanhoTexto
-        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
+        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${nomeVelaMsg} de ${tamanhoTexto}. Pode me passar mais informações?`
         : isVela
-          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${item.nome}. Pode me passar mais informações?`
+          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse na *VELA* ${nomeVelaMsg}. Pode me passar mais informações?`
           : tamanhoTexto
             ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse no Home Spray ${item.nome} de ${tamanhoTexto}. Pode me passar mais informações?`
             : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse no Home Spray ${item.nome}. Pode me passar mais informações?`;
