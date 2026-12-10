@@ -1459,11 +1459,21 @@
       }
     ];
 
+    const DESC_VELA_ESPECIAL = "Uma vela feita para alguém especial, do jeitinho que você imaginou. Personalize para presentear, celebrar uma data ou marcar um momento que merece ser lembrado. Os aromas são escolhidos com você.\n\nAromas a consultar. Fale com a gente pelo WhatsApp.";
+
     const VELAS_ESPECIAIS = [
       {
         nome: "Vela Personalizada",
+        tamanho: "200 g",
+        descricao: DESC_VELA_ESPECIAL,
+        opcoes: [
+          { tamanho: "200 g", preco: "Sob consulta", foto: "assets/velas/especial-200g-personalizada.jpg" }
+        ]
+      },
+      {
+        nome: "Vela Personalizada",
         tamanho: "280 g",
-        descricao: "Uma vela feita para alguém especial, do jeitinho que você imaginou. Personalize para presentear, celebrar uma data ou marcar um momento que merece ser lembrado. Os aromas são escolhidos com você.\n\nAromas a consultar. Fale com a gente pelo WhatsApp.",
+        descricao: DESC_VELA_ESPECIAL,
         opcoes: [
           { tamanho: "280 g", preco: "Sob consulta", foto: "assets/velas/especial-280g-personalizada.jpg" }
         ]
@@ -2164,7 +2174,8 @@
       const opcoes = (item.opcoes || []).filter((op) => op && op.preco && String(op.preco).trim());
       if (opcoes.length > 0) {
         const unicos = [...new Set(opcoes.map((op) => String(op.preco).trim()))];
-        if (unicos.length === 1) {
+        const exibirTamanhoNaLista = categoriaAtiva === "Velas" && filtroTamanhoVela === "Especiais";
+        if (unicos.length === 1 && !exibirTamanhoNaLista) {
           return `<p class="vela-price"><span class="vela-price-val">${escapeHtml(unicos[0])}</span></p>`;
         }
 
@@ -2260,11 +2271,14 @@
         return;
       }
 
-      if (filtroTamanhoVela === "Especiais") {
-        const itens = VELAS_ESPECIAIS;
-        listaVisivelAtual = itens;
+      const especiaisOrdenadas = [...VELAS_ESPECIAIS].sort(
+        (a, b) => (parseFloat(a.tamanho) || 0) - (parseFloat(b.tamanho) || 0)
+      );
 
-        if (itens.length === 0) {
+      if (filtroTamanhoVela === "Especiais") {
+        listaVisivelAtual = especiaisOrdenadas;
+
+        if (especiaisOrdenadas.length === 0) {
           renderizarColecaoVazia(
             "As criações da Edição Especial estão sendo preparadas para o catálogo.",
             "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre as Velas da Edição Especial.",
@@ -2275,7 +2289,7 @@
       }
 
       const grupos = filtroTamanhoVela === "Especiais"
-        ? [{ titulo: "Edição Especial", itens: VELAS_ESPECIAIS }]
+        ? [{ titulo: "Edição Especial", itens: especiaisOrdenadas }]
         : [
             {
               titulo: "Velas 100 g",
