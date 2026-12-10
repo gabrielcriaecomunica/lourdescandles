@@ -1225,6 +1225,7 @@
         <nav class="header-nav" aria-label="Navegação principal">
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="100 g">100 g</button>
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="150 g">150 g</button>
+          <button type="button" class="nav-desktop-only" data-nav-vela-filter="Premium">Premium</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
           <button type="button" id="nav-home-btn">Início</button>
           <a href="#contato">Contato</a>
@@ -1245,6 +1246,7 @@
               <div class="size-switcher" role="tablist" aria-label="Filtrar coleção">
                 <button type="button" class="filter-btn" data-vela-filter="100 g" role="tab" aria-selected="true">100 g</button>
                 <button type="button" class="filter-btn" data-vela-filter="150 g" role="tab" aria-selected="false">150 g</button>
+                <button type="button" class="filter-btn" data-vela-filter="Premium" role="tab" aria-selected="false">Premium</button>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
               <button type="button" class="back-intro-btn" id="back-to-intro-btn">Voltar ao início</button>
@@ -1456,6 +1458,8 @@
         ]
       }
     ];
+
+    const VELAS_PREMIUM = [];
 
     const HOME_SPRAYS = [
       {
@@ -2205,6 +2209,18 @@
       return article;
     }
 
+    function renderizarColecaoVazia(descricao, msgWhatsApp, animarSequencia) {
+      const empty = document.createElement("div");
+      empty.className = "empty-collection reveal";
+      empty.innerHTML = `
+        <h3 class="empty-collection-title">Em breve.</h3>
+        <p class="empty-collection-text">${escapeHtml(descricao)}</p>
+        <a href="${escapeHtml(criarLinkWhatsApp(msgWhatsApp))}" target="_blank" rel="noopener noreferrer" class="empty-collection-link">Consultar pelo WhatsApp</a>
+      `;
+      catalogContainer.appendChild(empty);
+      observarElementosReveal(animarSequencia);
+    }
+
     function renderizarCatalogo(animarSequencia) {
       catalogContainer.innerHTML = "";
       atualizarControlesCategoria();
@@ -2214,16 +2230,11 @@
         listaVisivelAtual = itens;
 
         if (itens.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "empty-collection reveal";
-          const msgHomeSpray = "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre o Home Spray.";
-          empty.innerHTML = `
-            <h3 class="empty-collection-title">Em breve.</h3>
-            <p class="empty-collection-text">Os aromas da linha Home Spray estão sendo preparados para o catálogo.</p>
-            <a href="${escapeHtml(criarLinkWhatsApp(msgHomeSpray))}" target="_blank" rel="noopener noreferrer" class="empty-collection-link">Consultar pelo WhatsApp</a>
-          `;
-          catalogContainer.appendChild(empty);
-          observarElementosReveal(animarSequencia);
+          renderizarColecaoVazia(
+            "Os aromas da linha Home Spray estão sendo preparados para o catálogo.",
+            "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre o Home Spray.",
+            animarSequencia
+          );
           return;
         }
 
@@ -2238,14 +2249,33 @@
         return;
       }
 
-      const velas100 = filtroTamanhoVela === "150 g" ? [] : obterVelasPorTamanho("100 g");
-      const velas150 = filtroTamanhoVela === "100 g" ? [] : obterVelasPorTamanho("150 g");
-      listaVisivelAtual = [...velas100, ...velas150];
+      if (filtroTamanhoVela === "Premium") {
+        const itens = VELAS_PREMIUM;
+        listaVisivelAtual = itens;
 
-      const grupos = [
-        { titulo: "Velas 100 g", itens: velas100 },
-        { titulo: "Velas 150 g", itens: velas150 }
-      ];
+        if (itens.length === 0) {
+          renderizarColecaoVazia(
+            "As opções da linha Velas Premium estão sendo preparadas para o catálogo.",
+            "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre as Velas Premium.",
+            animarSequencia
+          );
+          return;
+        }
+      }
+
+      const grupos = filtroTamanhoVela === "Premium"
+        ? [{ titulo: "Velas Premium", itens: VELAS_PREMIUM }]
+        : [
+            {
+              titulo: "Velas 100 g",
+              itens: (filtroTamanhoVela === "Todas" || filtroTamanhoVela === "100 g") ? obterVelasPorTamanho("100 g") : []
+            },
+            {
+              titulo: "Velas 150 g",
+              itens: (filtroTamanhoVela === "Todas" || filtroTamanhoVela === "150 g") ? obterVelasPorTamanho("150 g") : []
+            }
+          ];
+      listaVisivelAtual = grupos.flatMap((grupo) => grupo.itens);
 
       let offsetIdx = 0;
       grupos.forEach((grupo) => {
@@ -2522,7 +2552,12 @@
       opcaoAtivaNoPainel = Math.max(0, Math.min(idxOpcao, opcoes.length - 1));
       const opcao = opcoes[opcaoAtivaNoPainel];
 
-      const labelCategoria = categoriaAtiva === "Home Spray" ? "Home Spray" : "Velas";
+      const isPremium = categoriaAtiva === "Velas" && filtroTamanhoVela === "Premium";
+      const labelCategoria = categoriaAtiva === "Home Spray"
+        ? "Home Spray"
+        : isPremium
+          ? "Velas Premium"
+          : "Velas";
       drawerMeta.textContent = opcao.tamanho
         ? `${labelCategoria} / ${opcao.tamanho}`
         : labelCategoria;
