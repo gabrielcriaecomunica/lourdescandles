@@ -1329,7 +1329,7 @@
         <button type="button" class="size-portal" data-choose-category="Difusores">
           <span class="size-portal-label">Difusores</span>
           <div class="size-portal-meta">
-            <span>Canelado · 250 ml</span>
+            <span>Canelado e Orgânico</span>
           </div>
         </button>
 
@@ -1734,6 +1734,18 @@
               { src: "assets/difusores/canelado-250ml-fume.jpg", rotulo: "Fumê" },
               { src: "assets/difusores/canelado-250ml-ambar.jpg", rotulo: "Âmbar" }
             ]
+          }
+        ]
+      },
+      {
+        nome: "Difusor Orgânico",
+        tamanho: "",
+        descricao: "Frasco de vidro orgânico com rolha de cortiça.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        opcoes: [
+          {
+            tamanho: "",
+            preco: "R$ 99,90",
+            foto: "assets/difusores/organico.jpg"
           }
         ]
       }
@@ -2375,8 +2387,11 @@
       const opcoes = (item.opcoes || []).filter((op) => op && op.preco && String(op.preco).trim());
       if (opcoes.length > 0) {
         const unicos = [...new Set(opcoes.map((op) => String(op.preco).trim()))];
-        const exibirTamanhoNaLista = categoriaAtiva === "Difusores"
-          || (categoriaAtiva === "Velas" && Boolean(SUBSECOES_VELAS[filtroTamanhoVela]));
+        const temTamanhos = opcoes.some((op) => op.tamanho && String(op.tamanho).trim() !== "");
+        const exibirTamanhoNaLista = temTamanhos && (
+          categoriaAtiva === "Difusores"
+          || (categoriaAtiva === "Velas" && Boolean(SUBSECOES_VELAS[filtroTamanhoVela]))
+        );
         if (unicos.length === 1 && !exibirTamanhoNaLista) {
           return `<p class="vela-price"><span class="vela-price-val">${escapeHtml(unicos[0])}</span></p>`;
         }
