@@ -1722,11 +1722,13 @@
       }
     ];
 
+    const DESC_DIFUSOR = "Perfume suave e contínuo para transformar cada canto da casa em um refúgio de aconchego. Feitos para quem quer sentir o lar perfumado o dia todo, sem precisar de chama.\n\nAromas disponíveis sob consulta.";
+
     const DIFUSORES = [
       {
         nome: "Difusor Canelado",
         tamanho: "250 ml",
-        descricao: "Frasco de vidro canelado de 250 ml disponível nas versões Fumê e Âmbar, acompanhado de varetas difusoras.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        descricao: DESC_DIFUSOR,
         opcoes: [
           {
             tamanho: "250 ml",
@@ -1741,11 +1743,11 @@
       },
       {
         nome: "Difusor Orgânico",
-        tamanho: "",
-        descricao: "Frasco de vidro orgânico com rolha de cortiça.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        tamanho: "250 ml",
+        descricao: DESC_DIFUSOR,
         opcoes: [
           {
-            tamanho: "",
+            tamanho: "250 ml",
             preco: "R$ 99,90",
             foto: "assets/difusores/organico.jpg"
           }
@@ -1753,11 +1755,11 @@
       },
       {
         nome: "Difusor Prisma",
-        tamanho: "",
-        descricao: "Frasco de vidro facetado em formato prisma, acompanhado de varetas difusoras.\n\nAromas e valores a consultar. Fale com a gente pelo WhatsApp.",
+        tamanho: "250 ml",
+        descricao: DESC_DIFUSOR,
         opcoes: [
           {
-            tamanho: "",
+            tamanho: "250 ml",
             preco: "Sob consulta",
             foto: "assets/difusores/prisma.jpg"
           }
@@ -1765,11 +1767,11 @@
       },
       {
         nome: "Difusor Noir",
-        tamanho: "",
-        descricao: "Frasco preto fosco elegante, acompanhado de varetas difusoras.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        tamanho: "250 ml",
+        descricao: DESC_DIFUSOR,
         opcoes: [
           {
-            tamanho: "",
+            tamanho: "250 ml",
             preco: "R$ 99,90",
             foto: "assets/difusores/noir.jpg"
           }
@@ -1777,11 +1779,11 @@
       },
       {
         nome: "Difusor Essencial",
-        tamanho: "",
-        descricao: "Frasco de vidro transparente clássico, acompanhado de varetas difusoras.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        tamanho: "250 ml",
+        descricao: DESC_DIFUSOR,
         opcoes: [
           {
-            tamanho: "",
+            tamanho: "250 ml",
             preco: "R$ 99,90",
             foto: "assets/difusores/essencial.jpg"
           }
@@ -2952,15 +2954,19 @@
       const tamanhoTexto = opcao.tamanho || "";
       const detalheOpcao = atual.rotulo ? ` (${atual.rotulo})` : "";
       const isVela = categoriaAtiva === "Velas";
+      const isDifusor = categoriaAtiva === "Difusores";
       const prefixoProduto = isVela
         ? `*VELA* ${item.nome.replace(/^vela\s+/i, "")}${detalheOpcao}`
-        : categoriaAtiva === "Difusores"
+        : isDifusor
           ? `Difusor ${item.nome.replace(/^difusor\s+/i, "")}${detalheOpcao}`
           : `Home Spray ${item.nome}${detalheOpcao}`;
       const artigoPrefixo = isVela ? "na" : "no";
-      const mensagem = tamanhoTexto
-        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
-        : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
+      drawerBtn.textContent = isDifusor ? "Consultar aromas no WhatsApp" : "Tenho interesse";
+      const mensagem = isDifusor
+        ? `Olá! Vim pelo catálogo da Lourdes Candles e gostaria de consultar os aromas disponíveis para o ${prefixoProduto}${tamanhoTexto ? ` de ${tamanhoTexto}` : ""}.`
+        : tamanhoTexto
+          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
+          : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
 
       drawerBtn.href = criarLinkWhatsApp(mensagem);
     }
