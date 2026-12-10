@@ -640,9 +640,97 @@
       transform: scale(1.045);
     }
 
-    .vela-trigger:focus-visible {
+    .vela-trigger:focus-visible,
+    .vela-row-trigger:focus-visible {
       outline: 1px solid var(--ink);
       outline-offset: 6px;
+    }
+
+    .vela-row-trigger {
+      flex: 1;
+      display: flex;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .vela-gallery-img {
+      cursor: pointer;
+    }
+
+    .gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: rgba(13, 13, 13, 0.72);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      line-height: 1;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-arrow:hover {
+      background-color: #0D0D0D;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .gallery-arrow-prev {
+      left: 5px;
+    }
+
+    .gallery-arrow-next {
+      right: 5px;
+    }
+
+    .gallery-arrow-lg {
+      width: 34px;
+      height: 34px;
+      font-size: 1.25rem;
+    }
+
+    .gallery-arrow-lg.gallery-arrow-prev {
+      left: 10px;
+    }
+
+    .gallery-arrow-lg.gallery-arrow-next {
+      right: 10px;
+    }
+
+    .gallery-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+      background-color: rgba(13, 13, 13, 0.72);
+      color: #FFFFFF;
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-badge-lg {
+      bottom: 10px;
+      padding: 0.24rem 0.7rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+    }
+
+    .gallery-arrow[hidden],
+    .gallery-badge[hidden] {
+      display: none;
     }
 
     .vela-row-body {
@@ -1224,7 +1312,7 @@
         <button type="button" class="size-portal" data-choose-category="Difusores">
           <span class="size-portal-label">Difusores</span>
           <div class="size-portal-meta">
-            <span>Em breve</span>
+            <span>Canelado · 250 ml</span>
           </div>
         </button>
 
@@ -1327,6 +1415,9 @@
     <div class="drawer-content">
       <div class="media-frame drawer-media">
         <img id="drawer-img" src="" alt="" width="800" height="1000" loading="lazy" />
+        <button type="button" class="gallery-arrow gallery-arrow-lg gallery-arrow-prev" id="drawer-img-prev" aria-label="Foto anterior" hidden>&#8249;</button>
+        <button type="button" class="gallery-arrow gallery-arrow-lg gallery-arrow-next" id="drawer-img-next" aria-label="Próxima foto" hidden>&#8250;</button>
+        <span class="gallery-badge gallery-badge-lg" id="drawer-img-indicator" aria-live="polite" hidden></span>
       </div>
 
       <div class="drawer-info">
@@ -1612,7 +1703,24 @@
       }
     ];
 
-    const DIFUSORES = [];
+    const DIFUSORES = [
+      {
+        nome: "Difusor Canelado",
+        tamanho: "250 ml",
+        descricao: "Frasco de vidro canelado de 250 ml disponível nas versões Fumê e Âmbar, acompanhado de varetas difusoras.\n\nAromas disponíveis a consultar. Fale com a gente pelo WhatsApp.",
+        opcoes: [
+          {
+            tamanho: "250 ml",
+            preco: "R$ 109,90",
+            foto: "assets/difusores/canelado-250ml-fume.jpg",
+            fotos: [
+              { src: "assets/difusores/canelado-250ml-fume.jpg", rotulo: "Fumê" },
+              { src: "assets/difusores/canelado-250ml-ambar.jpg", rotulo: "Âmbar" }
+            ]
+          }
+        ]
+      }
+    ];
 
     /* ==========================================================================
        UTILITÁRIOS
@@ -1648,9 +1756,22 @@
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
 
+    function obterGaleriaOpcao(opcao, itemNome) {
+      if (opcao && Array.isArray(opcao.fotos) && opcao.fotos.length > 0) {
+        return opcao.fotos
+          .map((foto) => {
+            if (typeof foto === "string") return { src: foto.trim(), rotulo: "" };
+            return { src: String(foto.src || "").trim(), rotulo: String(foto.rotulo || "").trim() };
+          })
+          .filter((foto) => foto.src !== "");
+      }
+      const fotoUnica = opcao && opcao.foto ? String(opcao.foto).trim() : "";
+      return [{ src: fotoUnica || criarPlaceholder4x5(itemNome), rotulo: "" }];
+    }
+
     function obterFotoPrincipal(item) {
-      if (item.opcoes && item.opcoes.length > 0 && item.opcoes[0].foto) {
-        return item.opcoes[0].foto;
+      if (item.opcoes && item.opcoes.length > 0) {
+        return obterGaleriaOpcao(item.opcoes[0], item.nome)[0].src;
       }
       if (item.foto && item.foto.trim() !== "") {
         return item.foto.trim();
@@ -2237,7 +2358,8 @@
       const opcoes = (item.opcoes || []).filter((op) => op && op.preco && String(op.preco).trim());
       if (opcoes.length > 0) {
         const unicos = [...new Set(opcoes.map((op) => String(op.preco).trim()))];
-        const exibirTamanhoNaLista = categoriaAtiva === "Velas" && Boolean(SUBSECOES_VELAS[filtroTamanhoVela]);
+        const exibirTamanhoNaLista = categoriaAtiva === "Difusores"
+          || (categoriaAtiva === "Velas" && Boolean(SUBSECOES_VELAS[filtroTamanhoVela]));
         if (unicos.length === 1 && !exibirTamanhoNaLista) {
           return `<p class="vela-price"><span class="vela-price-val">${escapeHtml(unicos[0])}</span></p>`;
         }
@@ -2266,30 +2388,81 @@
       const staggerMs = prefersReducedMotion ? 0 : Math.min(idxNaLista, 8) * 65;
       article.style.setProperty("--reveal-delay", `${staggerMs}ms`);
 
-      const imgSrc = obterFotoPrincipal(item);
+      const opcoes = item.opcoes && item.opcoes.length > 0
+        ? item.opcoes
+        : [{ tamanho: item.tamanho || "", preco: item.preco || "", foto: item.foto || "" }];
+      const galeria = obterGaleriaOpcao(opcoes[0], item.nome);
+      let fotoIdx = 0;
+
       const nomeSeguro = escapeHtml(item.nome);
       const precoHtml = criarResumoPrecoHtml(item);
-
-      article.innerHTML = `
-        <button type="button" class="vela-trigger" aria-label="Ver detalhes de ${nomeSeguro}">
-          <div class="vela-thumb">
-            <div class="media-frame">
-              <img src="${escapeHtml(imgSrc)}" alt="${nomeSeguro}" width="800" height="1000" loading="lazy" decoding="async" />
-            </div>
+      const temGaleria = galeria.length > 1;
+      const thumbControlsHtml = temGaleria
+        ? `
+            <button type="button" class="gallery-arrow gallery-arrow-prev" aria-label="Ver modelo anterior de ${nomeSeguro}">&#8249;</button>
+            <button type="button" class="gallery-arrow gallery-arrow-next" aria-label="Ver próximo modelo de ${nomeSeguro}">&#8250;</button>
+            <span class="gallery-badge" aria-live="polite">${escapeHtml(galeria[0].rotulo ? `${galeria[0].rotulo} · 1/${galeria.length}` : `1/${galeria.length}`)}</span>
+          `
+        : "";
+      const rowContentHtml = `
+        <div class="vela-row-body">
+          <div class="vela-row-main">
+            <h3 class="vela-name">${nomeSeguro}</h3>
+            ${precoHtml}
           </div>
-          <div class="vela-row-body">
-            <div class="vela-row-main">
-              <h3 class="vela-name">${nomeSeguro}</h3>
-              ${precoHtml}
-            </div>
-            <span class="vela-cta-cue">Ver detalhes</span>
-          </div>
-        </button>
+          <span class="vela-cta-cue">Ver detalhes</span>
+        </div>
       `;
 
-      article.querySelector(".vela-trigger").addEventListener("click", () => {
-        abrirPainelPorItem(item);
-      });
+      if (temGaleria) {
+        article.innerHTML = `
+          <div class="vela-trigger">
+            <div class="vela-thumb">
+              <div class="media-frame">
+                <img src="${escapeHtml(galeria[0].src)}" alt="${nomeSeguro}" class="vela-gallery-img" width="800" height="1000" loading="lazy" decoding="async" />
+                ${thumbControlsHtml}
+              </div>
+            </div>
+            <button type="button" class="vela-row-trigger" aria-label="Ver detalhes de ${nomeSeguro}">
+              ${rowContentHtml}
+            </button>
+          </div>
+        `;
+
+        const imgEl = article.querySelector(".vela-gallery-img");
+        const badgeEl = article.querySelector(".gallery-badge");
+        const atualizarFotoCard = (delta) => {
+          fotoIdx = (fotoIdx + delta + galeria.length) % galeria.length;
+          const atual = galeria[fotoIdx];
+          imgEl.src = atual.src;
+          badgeEl.textContent = atual.rotulo
+            ? `${atual.rotulo} · ${fotoIdx + 1}/${galeria.length}`
+            : `${fotoIdx + 1}/${galeria.length}`;
+        };
+
+        article.querySelector(".gallery-arrow-prev").addEventListener("click", (e) => {
+          e.stopPropagation();
+          atualizarFotoCard(-1);
+        });
+        article.querySelector(".gallery-arrow-next").addEventListener("click", (e) => {
+          e.stopPropagation();
+          atualizarFotoCard(1);
+        });
+        imgEl.addEventListener("click", () => abrirPainelPorItem(item, fotoIdx));
+        article.querySelector(".vela-row-trigger").addEventListener("click", () => abrirPainelPorItem(item, fotoIdx));
+      } else {
+        article.innerHTML = `
+          <button type="button" class="vela-trigger" aria-label="Ver detalhes de ${nomeSeguro}">
+            <div class="vela-thumb">
+              <div class="media-frame">
+                <img src="${escapeHtml(galeria[0].src)}" alt="${nomeSeguro}" width="800" height="1000" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            ${rowContentHtml}
+          </button>
+        `;
+        article.querySelector(".vela-trigger").addEventListener("click", () => abrirPainelPorItem(item, 0));
+      }
 
       return article;
     }
@@ -2658,6 +2831,9 @@
     const drawerMeta = document.getElementById("drawer-meta");
     const drawerContent = panel.querySelector(".drawer-content");
     const drawerImg = document.getElementById("drawer-img");
+    const drawerImgPrev = document.getElementById("drawer-img-prev");
+    const drawerImgNext = document.getElementById("drawer-img-next");
+    const drawerImgIndicator = document.getElementById("drawer-img-indicator");
     const drawerTitle = document.getElementById("drawer-title");
     const drawerSizes = document.getElementById("drawer-sizes");
     const drawerPrice = document.getElementById("drawer-price");
@@ -2665,9 +2841,46 @@
     const drawerBtn = document.getElementById("drawer-whatsapp-btn");
 
     let ultimoElementoFocado = null;
+    let itemPainelAtual = null;
     let opcaoAtivaNoPainel = 0;
+    let fotoAtivaNoPainel = 0;
 
-    function aplicarOpcaoNoPainel(item, idxOpcao) {
+    function atualizarFotoNoPainel(item, opcao, idxFoto) {
+      const galeria = obterGaleriaOpcao(opcao, item.nome);
+      fotoAtivaNoPainel = ((idxFoto % galeria.length) + galeria.length) % galeria.length;
+      const atual = galeria[fotoAtivaNoPainel];
+
+      drawerImg.src = atual.src;
+      drawerImg.alt = atual.rotulo ? `${item.nome} - ${atual.rotulo}` : item.nome;
+
+      const temMultiplas = galeria.length > 1;
+      drawerImgPrev.hidden = !temMultiplas;
+      drawerImgNext.hidden = !temMultiplas;
+      drawerImgIndicator.hidden = !temMultiplas;
+      if (temMultiplas) {
+        drawerImgIndicator.textContent = atual.rotulo
+          ? `${atual.rotulo} · ${fotoAtivaNoPainel + 1}/${galeria.length}`
+          : `${fotoAtivaNoPainel + 1}/${galeria.length}`;
+      }
+
+      const tamanhoTexto = opcao.tamanho || "";
+      const detalheOpcao = atual.rotulo ? ` (${atual.rotulo})` : "";
+      const isVela = categoriaAtiva === "Velas";
+      const prefixoProduto = isVela
+        ? `*VELA* ${item.nome.replace(/^vela\s+/i, "")}${detalheOpcao}`
+        : categoriaAtiva === "Difusores"
+          ? `Difusor ${item.nome.replace(/^difusor\s+/i, "")}${detalheOpcao}`
+          : `Home Spray ${item.nome}${detalheOpcao}`;
+      const artigoPrefixo = isVela ? "na" : "no";
+      const mensagem = tamanhoTexto
+        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
+        : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
+
+      drawerBtn.href = criarLinkWhatsApp(mensagem);
+    }
+
+    function aplicarOpcaoNoPainel(item, idxOpcao, idxFotoInicial) {
+      itemPainelAtual = item;
       const opcoes = item.opcoes && item.opcoes.length > 0
         ? item.opcoes
         : [{ tamanho: item.tamanho || "", preco: item.preco || "", foto: item.foto || "" }];
@@ -2681,11 +2894,6 @@
         ? `${labelCategoria} / ${opcao.tamanho}`
         : labelCategoria;
 
-      drawerImg.src = opcao.foto && opcao.foto.trim() !== ""
-        ? opcao.foto.trim()
-        : criarPlaceholder4x5(item.nome);
-      drawerImg.alt = item.nome;
-
       drawerSizes.querySelectorAll(".drawer-size-btn").forEach((b, i) => {
         b.classList.toggle("is-active", i === opcaoAtivaNoPainel);
         b.setAttribute("aria-pressed", i === opcaoAtivaNoPainel ? "true" : "false");
@@ -2698,22 +2906,10 @@
         drawerPrice.style.display = "none";
       }
 
-      const tamanhoTexto = opcao.tamanho || "";
-      const isVela = categoriaAtiva === "Velas";
-      const prefixoProduto = isVela
-        ? `*VELA* ${item.nome.replace(/^vela\s+/i, "")}`
-        : categoriaAtiva === "Difusores"
-          ? `Difusor ${item.nome.replace(/^difusor\s+/i, "")}`
-          : `Home Spray ${item.nome}`;
-      const artigoPrefixo = isVela ? "na" : "no";
-      const mensagem = tamanhoTexto
-        ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
-        : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
-
-      drawerBtn.href = criarLinkWhatsApp(mensagem);
+      atualizarFotoNoPainel(item, opcao, idxFotoInicial || 0);
     }
 
-    function preencherPainel(item) {
+    function preencherPainel(item, idxFotoInicial) {
       drawerTitle.textContent = item.nome;
 
       if (item.descricao) {
@@ -2734,7 +2930,7 @@
         drawerSizes.style.display = "flex";
         drawerSizes.querySelectorAll(".drawer-size-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            aplicarOpcaoNoPainel(item, Number(btn.getAttribute("data-option-idx")));
+            aplicarOpcaoNoPainel(item, Number(btn.getAttribute("data-option-idx")), 0);
           });
         });
       } else {
@@ -2742,17 +2938,17 @@
         drawerSizes.style.display = "none";
       }
 
-      aplicarOpcaoNoPainel(item, 0);
+      aplicarOpcaoNoPainel(item, 0, idxFotoInicial || 0);
     }
 
-    function abrirPainelPorItem(item) {
+    function abrirPainelPorItem(item, idxFotoInicial) {
       ultimoElementoFocado = document.activeElement;
       const idxEncontrado = listaVisivelAtual.findIndex(
         (el) => el.nome === item.nome && el.tamanho === item.tamanho
       );
       indicePainelAtual = idxEncontrado >= 0 ? idxEncontrado : 0;
 
-      preencherPainel(item);
+      preencherPainel(item, idxFotoInicial || 0);
       if (drawerContent) drawerContent.scrollTop = 0;
 
       document.body.classList.add("modal-open");
@@ -2762,6 +2958,18 @@
       panel.setAttribute("aria-hidden", "false");
       closeBtn.focus();
     }
+
+    function navegarFotoPainel(delta) {
+      if (!itemPainelAtual) return;
+      const opcoes = itemPainelAtual.opcoes && itemPainelAtual.opcoes.length > 0
+        ? itemPainelAtual.opcoes
+        : [{ tamanho: itemPainelAtual.tamanho || "", preco: itemPainelAtual.preco || "", foto: itemPainelAtual.foto || "" }];
+      const opcao = opcoes[opcaoAtivaNoPainel] || opcoes[0];
+      atualizarFotoNoPainel(itemPainelAtual, opcao, fotoAtivaNoPainel + delta);
+    }
+
+    drawerImgPrev.addEventListener("click", () => navegarFotoPainel(-1));
+    drawerImgNext.addEventListener("click", () => navegarFotoPainel(1));
 
     function navegarPainel(direcao) {
       if (!listaVisivelAtual.length) return;
