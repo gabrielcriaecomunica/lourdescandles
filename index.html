@@ -1493,6 +1493,14 @@
         opcoes: [
           { tamanho: "350 g", preco: "R$ 159,90", foto: "assets/velas/especial-350g-personalizada.jpg" }
         ]
+      },
+      {
+        nome: "Vela Personalizada",
+        tamanho: "2 kg",
+        descricao: DESC_VELA_ESPECIAL,
+        opcoes: [
+          { tamanho: "2 kg", preco: "R$ 899,90", foto: "assets/velas/especial-2kg-personalizada.jpg" }
+        ]
       }
     ];
 
@@ -2287,8 +2295,14 @@
         return;
       }
 
+      function converterPesoEmGramas(tamanho) {
+        const txt = String(tamanho || "");
+        const num = parseFloat(txt.replace(",", ".")) || 0;
+        return /kg/i.test(txt) ? num * 1000 : num;
+      }
+
       const especiaisOrdenadas = [...VELAS_ESPECIAIS].sort(
-        (a, b) => (parseFloat(a.tamanho) || 0) - (parseFloat(b.tamanho) || 0)
+        (a, b) => converterPesoEmGramas(a.tamanho) - converterPesoEmGramas(b.tamanho)
       );
 
       if (filtroTamanhoVela === "Especiais") {
