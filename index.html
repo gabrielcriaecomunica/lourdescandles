@@ -1225,7 +1225,7 @@
         <nav class="header-nav" aria-label="Navegação principal">
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="100 g">100 g</button>
           <button type="button" class="nav-desktop-only" data-nav-vela-filter="150 g">150 g</button>
-          <button type="button" class="nav-desktop-only" data-nav-vela-filter="Premium">Premium</button>
+          <button type="button" class="nav-desktop-only" data-nav-vela-filter="Especiais">Especiais</button>
           <button type="button" class="nav-desktop-only" data-nav-category="Home Spray">Home Spray</button>
           <button type="button" id="nav-home-btn">Início</button>
           <a href="#contato">Contato</a>
@@ -1246,7 +1246,7 @@
               <div class="size-switcher" role="tablist" aria-label="Filtrar coleção">
                 <button type="button" class="filter-btn" data-vela-filter="100 g" role="tab" aria-selected="true">100 g</button>
                 <button type="button" class="filter-btn" data-vela-filter="150 g" role="tab" aria-selected="false">150 g</button>
-                <button type="button" class="filter-btn" data-vela-filter="Premium" role="tab" aria-selected="false">Premium</button>
+                <button type="button" class="filter-btn" data-vela-filter="Especiais" role="tab" aria-selected="false">Especiais</button>
                 <button type="button" class="filter-btn" data-category-tab="Home Spray" role="tab" aria-selected="false">Home Spray</button>
               </div>
               <button type="button" class="back-intro-btn" id="back-to-intro-btn">Voltar ao início</button>
@@ -1459,7 +1459,7 @@
       }
     ];
 
-    const VELAS_PREMIUM = [];
+    const VELAS_ESPECIAIS = [];
 
     const HOME_SPRAYS = [
       {
@@ -2144,9 +2144,11 @@
         btn.style.display = emVelas ? "" : "none";
       });
 
-      catalogTitle.textContent = emVelas && filtroTamanhoVela !== "Todas"
-        ? `Velas ${filtroTamanhoVela}`
-        : categoriaAtiva;
+      catalogTitle.textContent = emVelas && filtroTamanhoVela === "Especiais"
+        ? "Edição Especial"
+        : emVelas && filtroTamanhoVela !== "Todas"
+          ? `Velas ${filtroTamanhoVela}`
+          : categoriaAtiva;
     }
 
     function criarResumoPrecoHtml(item) {
@@ -2249,22 +2251,22 @@
         return;
       }
 
-      if (filtroTamanhoVela === "Premium") {
-        const itens = VELAS_PREMIUM;
+      if (filtroTamanhoVela === "Especiais") {
+        const itens = VELAS_ESPECIAIS;
         listaVisivelAtual = itens;
 
         if (itens.length === 0) {
           renderizarColecaoVazia(
-            "As opções da linha Velas Premium estão sendo preparadas para o catálogo.",
-            "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre as Velas Premium.",
+            "As criações da Edição Especial estão sendo preparadas para o catálogo.",
+            "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de informações sobre as Velas da Edição Especial.",
             animarSequencia
           );
           return;
         }
       }
 
-      const grupos = filtroTamanhoVela === "Premium"
-        ? [{ titulo: "Velas Premium", itens: VELAS_PREMIUM }]
+      const grupos = filtroTamanhoVela === "Especiais"
+        ? [{ titulo: "Edição Especial", itens: VELAS_ESPECIAIS }]
         : [
             {
               titulo: "Velas 100 g",
@@ -2552,11 +2554,11 @@
       opcaoAtivaNoPainel = Math.max(0, Math.min(idxOpcao, opcoes.length - 1));
       const opcao = opcoes[opcaoAtivaNoPainel];
 
-      const isPremium = categoriaAtiva === "Velas" && filtroTamanhoVela === "Premium";
+      const isEspecial = categoriaAtiva === "Velas" && filtroTamanhoVela === "Especiais";
       const labelCategoria = categoriaAtiva === "Home Spray"
         ? "Home Spray"
-        : isPremium
-          ? "Velas Premium"
+        : isEspecial
+          ? "Edição Especial"
           : "Velas";
       drawerMeta.textContent = opcao.tamanho
         ? `${labelCategoria} / ${opcao.tamanho}`
