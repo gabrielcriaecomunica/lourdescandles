@@ -1679,6 +1679,15 @@
         opcoes: [
           { tamanho: "100 g", preco: "Sob consulta", foto: "assets/velas/personalizado-pate-100g.jpg" }
         ]
+      },
+      {
+        nome: "Opções personalizadas com a sua marca",
+        tamanho: "",
+        descricao: "Kits e produtos personalizados com a identidade visual da sua empresa ou marca — incluindo velas, home sprays e difusores pensados para presentes corporativos e experiências exclusivas.\n\nOpções de formatos, quantidades e aromas disponíveis sob consulta. Fale com a gente pelo WhatsApp.",
+        mensagemWhatsApp: "Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse em opções personalizadas com a minha marca. Pode me passar mais informações?",
+        opcoes: [
+          { tamanho: "", preco: "Sob consulta", foto: "assets/velas/personalizado-sua-marca.jpg" }
+        ]
       }
     ];
 
@@ -3008,11 +3017,13 @@
           : `Home Spray ${item.nome}${detalheOpcao}`;
       const artigoPrefixo = isVela ? "na" : "no";
       drawerBtn.textContent = isDifusor ? "Consultar aromas no WhatsApp" : "Tenho interesse";
-      const mensagem = isDifusor
-        ? `Olá! Vim pelo catálogo da Lourdes Candles e gostaria de consultar os aromas disponíveis para o ${prefixoProduto}${tamanhoTexto ? ` de ${tamanhoTexto}` : ""}.`
-        : tamanhoTexto
-          ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
-          : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
+      const mensagem = item.mensagemWhatsApp
+        ? item.mensagemWhatsApp
+        : isDifusor
+          ? `Olá! Vim pelo catálogo da Lourdes Candles e gostaria de consultar os aromas disponíveis para o ${prefixoProduto}${tamanhoTexto ? ` de ${tamanhoTexto}` : ""}.`
+          : tamanhoTexto
+            ? `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto} de ${tamanhoTexto}. Pode me passar mais informações?`
+            : `Olá! Vim pelo catálogo da Lourdes Candles e tenho interesse ${artigoPrefixo} ${prefixoProduto}. Pode me passar mais informações?`;
 
       drawerBtn.href = criarLinkWhatsApp(mensagem);
     }
