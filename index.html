@@ -1645,7 +1645,16 @@
       }
     ];
 
-    const VELAS_PERSONALIZADAS = [];
+    const VELAS_PERSONALIZADAS = [
+      {
+        nome: "Latinha Personalizada",
+        tamanho: "20 g",
+        descricao: "Delicadas velas em latinha de 20 g com acabamento em saquinho de organza, personalizadas do seu jeito para eventos, casamentos, nascimentos e brindes corporativos.\n\nPedido mínimo: 30 unidades.\nAromas e artes personalizadas disponíveis sob consulta. Fale com a gente pelo WhatsApp.",
+        opcoes: [
+          { tamanho: "20 g", preco: "Sob consulta", foto: "assets/velas/personalizado-latinha-20g.jpg" }
+        ]
+      }
+    ];
 
     const HOME_SPRAYS = [
       {
@@ -2566,7 +2575,9 @@
       },
       "Personalizado": {
         titulo: "Personalizado",
-        itens: () => VELAS_PERSONALIZADAS,
+        itens: () => [...VELAS_PERSONALIZADAS].sort(
+          (a, b) => converterPesoEmGramas(a.tamanho) - converterPesoEmGramas(b.tamanho)
+        ),
         vazioTexto: "As opções de velas personalizadas estão sendo preparadas para o catálogo.",
         vazioWhatsApp: "Olá! Vim pelo catálogo da Lourdes Candles e gostaria de encomendar uma vela personalizada."
       }
